@@ -1,0 +1,54 @@
+name: Lean verification
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Lean version manager
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y elan
+          elan toolchain install "$(cat lean-toolchain)"
+          lean --version
+      - name: Build proof and check both formulations
+        run: |
+          lake exe cache get
+          lake --wfail build KSParabola
+          lake env lean -DwarningAsError=true Check.lean
+          lake build Challenge
+  comparator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare clean runner
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y elan bubblewrap
+          elan toolchain install "$(cat lean-toolchain)"
+      - name: Compare from a clean tree with sandbox enabled
+        run: |
+          test ! -e .lake
+          lake comparator --json > "$RUNNER_TEMP/report.json" || {
+            cat "$RUNNER_TEMP/report.json"
+            exit 1
+          }
+          cat "$RUNNER_TEMP/report.json"
+          jq -e '.sandboxed == true and .judgement == "accepted"' "$RUNNER_TEMP/report.json"
+      - name: Save sandbox report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: comparator-report
+          path: ${{ runner.temp }}/report.json
+          if-no-files-found: warn

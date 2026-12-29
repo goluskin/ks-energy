@@ -1,0 +1,86 @@
+version: v0.4
+project:
+  name: Period-independent bounds on time-averaged energy in the Kuramoto–Sivashinsky equation
+  authors: [David Goluskin]
+  responsible_maintainers: [David Goluskin]
+  license: Apache-2.0
+  description: >-
+    For a smooth real mean-zero solution of the one-dimensional periodic
+    Kuramoto–Sivashinsky equation with period P ≥ 2π, let e(t) be the spatial
+    mean of u². We prove an absolute bound on the limsup of the time average
+    of e over [0,T] as T tends to infinity. For every T ≥ P, the average
+    over [T,T+P] also has an absolute bound, and e(T) is bounded by an
+    absolute constant times 1 + log P. All constants are explicit and
+    independent of the initial data. The proof controls how fast a periodic
+    primitive of u can descend by estimating its gap above a moving parabola.
+classification:
+  arxiv: [math.AP, math.DS]
+sources:
+  - type: paper
+    title: Period-independent bounds on time-averaged energy in the Kuramoto–Sivashinsky equation
+    authors: [David Darrow, David Goluskin]
+    id: https://hexagonmath.org/2612.06782
+    relationship: formalizes
+    note: >-
+      Theorem 1, estimates (3)–(5), with the proved constants of Appendix A
+      in the author-edited v3 draft dated 27 December 2026. The README identifies
+      the exact TeX file by its SHA-256 digest. The series link may show
+      another revision. This project makes no independent priority claim.
+related_formalizations:
+  - id: KS-Lean-reviewed-4.37.1.zip
+    relationship: supersedes
+    note: >-
+      Earlier private development in this project. The present version
+      states the result for u and retains the previous height theorem.
+status:
+  scope: >-
+    All three energy estimates for a given classical solution. Existence,
+    regularity, sharper tentative constants and the standalone generality
+    of the local strip lemma are outside the claim. No known proof gaps
+    in the compared theorem. The Challenge placeholder is intentional.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI ChatGPT and Codex
+      tool_setup: >-
+        Agents wrote and revised the Lean proofs, checking them with Lean
+        and Mathlib. David Goluskin directed the mathematical scope and
+        requested the revisions and alignment with the v3 draft.
+    - method: agent
+      framework: OpenAI ChatGPT and Codex
+      tool_setup: >-
+        Additional agents examined simplification, Lean idioms and fidelity
+        to the manuscript. The main agent revised the implementation
+        and ran the checks documented in the README. The implementation
+        aligns the descent speed, the relative variation and the midpoint
+        of the fourth-order factors with the paper. One Galilean action
+        identity supplies both comparisons in Section 6.3.
+  notes: >-
+    The informal proof also developed through substantial AI-assisted
+    mathematical work and repeated prompt-based revisions. Claude provided
+    feedback on informal drafts. Exact model versions across earlier
+    sessions have not been reconstructed.
+fidelity:
+  divergences: >-
+    Lean spells out sufficient regularity and derives periodicity of the
+    derivatives. It selects a record minimum in Section 2 and uses finite
+    boxes and a positive gap shift. In Section 4.2 it joins the two vertex
+    paths at one height, where the paper compares two separate heights.
+    The local comparison covers the frames used in the proof. Section 5
+    uses a looser travel speed bound. Section 6 works with individual
+    competitors before minimizing. All three conclusions and constants
+    agree with the v3 statement. See the README.
+review:
+  status: agent-reviewed
+  reviewers: [OpenAI ChatGPT agents]
+  notes: >-
+    Agents compared the statement and proof with the author-edited v3 draft.
+    The proof and import test passed with warnings treated as errors.
+    The clean rebuild reproduced both exports from the direct Lean and
+    con-ron checks byte for byte.
+    Comparator matched the statements and checked axioms. Its sandbox
+    could not start the kernel locally. No independent human audit of the
+    final Lean source or Palomar registration is claimed.

@@ -1,0 +1,15 @@
+✔ [5749/5765] Built KSParabola.Equation (4.7s)
+✔ [5751/5765] Built KSParabola.Barrier (4.8s)
+✔ [5753/5765] Built KSParabola.Frame (1.8s)
+✔ [5755/5765] Built KSParabola.InfiniteTime (3.3s)
+✔ [5757/5765] Built KSParabola.LocalComparison (5.0s)
+✔ [5759/5765] Built KSParabola.Window (2.3s)
+✔ [5761/5765] Built KSParabola.Instantaneous (2.8s)
+ℹ [5763/5765] Built KSParabola (1.9s)
+info: KSParabola.lean:141:0: 'KS.Solution.limsup_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KSParabola.lean:142:0: 'Ext.Film.contact' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KSParabola.lean:143:0: 'Ext.window' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KSParabola.lean:144:0: 'Ext.instantaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KSParabola.lean:145:0: 'KS.theorem_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: KSParabola.lean:146:0: 'KS.theorem_one_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (5765 jobs).

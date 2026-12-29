@@ -1,0 +1,20 @@
+Lean (version 4.37.1, x86_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+
+Direct checks on the exports from the clean project build.
+These checks were run separately from the sandboxed Comparator attempts.
+
+leanchecker --silent --from-export v3sol.ndjson
+Exit status 0
+
+con-ron --verified --compare v3cha.ndjson v3sol.ndjson
+con-ron: accepted 32532 declarations, 1 axioms justified by the solution v3sol.ndjson (42743 declarations accepted) (--verified)
+con-ron: theorem KS.theorem_one justified by the solution
+Exit status 0
+
+SHA-256 of the exports
+b213c6691a668a79ca7c8be78015c3c9ec217e22732d89d28213432944cfbca5  v3cha.ndjson
+a1f8d47af986d5663481c6eb8aa89c1c9eb2d7bffe8861ed9bc3dab8b9eeffa4  v3sol.ndjson
+
+The direct checks above were performed on the previous v3 exports.
+After the comment changes, a clean project rebuild reproduced both
+exports byte for byte. The SHA-256 values above apply to both builds.

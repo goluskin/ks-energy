@@ -1,0 +1,6 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "KSParabola",
+  "theorem_names": ["KS.theorem_one"],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+}
