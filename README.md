@@ -102,11 +102,15 @@ To run the full sandboxed check, use a fresh extraction with no existing `.lake`
 lake comparator
 ```
 
-### Checks performed on this version
+### Verification on GitHub
+
+[GitHub Actions run 52449429734](https://github.com/goluskin/ks-energy/actions/runs/52449429734) passed both jobs on [commit 0369c23](https://github.com/goluskin/ks-energy/commit/0369c2357569dec8d342dab24e9c14c167418e4c). Starting from a clean checkout, Comparator matched the statement of `KS.theorem_one` to the independent challenge, checked its axioms and verified the proof with the Lean kernel inside the sandbox. The [JSON report](verification/comparator-github.json) records the verdict `accepted` with `sandboxed` set to `true`.
+
+### Earlier local checks
 
 * The [proof build](verification/build.log) and [import test](verification/import.log) passed with warnings treated as errors. The [independent statement](verification/challenge.log) built with the expected placeholder warning.
 * Comparator matched the statements and accepted the axiom list on the exports. Its sandbox could not launch the kernel. The [export comparison](verification/comparator-export.json) records overall failure. A [fresh sandbox run](verification/comparator-clean.json) stopped earlier while setting up dependency resolution.
-* [Direct kernel checks](verification/kernel-replay.txt) on the same exports passed. Lean's kernel accepted the proof, and con-ron in verified comparison mode confirmed that the proof justifies the Challenge. After the comment corrections, a clean rebuild reproduced both verified exports byte for byte. These direct checks ran outside Comparator's sandbox. A full sandboxed run remains outstanding.
+* [Direct kernel checks](verification/kernel-replay.txt) on the same exports passed. Lean's kernel accepted the proof, and con-ron in verified comparison mode confirmed that the proof justifies the Challenge. After the comment corrections, a clean rebuild reproduced both verified exports byte for byte. These direct checks ran outside Comparator's sandbox.
 
 To reproduce the direct checks after the ordinary project build, use Bash in the project root. The exports require about 450 MiB of additional disk space. They are omitted from the archive.
 
