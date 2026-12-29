@@ -36,6 +36,19 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y elan bubblewrap
           elan toolchain install "$(cat lean-toolchain)"
+      - name: Enable Bubblewrap user namespaces on this Ubuntu runner
+        run: |
+          if ! bwrap --unshare-user --ro-bind / / -- /bin/true; then
+            # Give only the packaged sandbox launcher the userns permission.
+            sudo apparmor_parser -r <<'PROFILE'
+          abi <abi/4.0>,
+          include <tunables/global>
+          profile bwrap /usr/bin/bwrap flags=(unconfined) {
+            userns,
+          }
+          PROFILE
+            bwrap --unshare-user --ro-bind / / -- /bin/true
+          fi
       - name: Compare from a clean tree with sandbox enabled
         run: |
           test ! -e .lake
