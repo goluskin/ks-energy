@@ -1,0 +1,95 @@
+name: Lower-Bound Lean verification
+on:
+  push:
+    paths: ['lower-bound/**', '.github/workflows/lower-bound.yml']
+  pull_request:
+    paths: ['lower-bound/**', '.github/workflows/lower-bound.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: lower-bound
+jobs:
+  project:
+    runs-on: ubuntu-24.04
+    outputs:
+      ready: ${{ steps.detect.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: detect
+        name: Check whether the lower-bound project has been added
+        run: |
+          if [[ -f lakefile.toml || -f lakefile.lean ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif [[ -n "$(git ls-files -- '*.lean')" || -f comparator.json ]]; then
+            echo "::error::Lower-bound sources found without a Lake project."
+            exit 1
+          else
+            echo "No lower-bound project yet. Verification skipped." >> "$GITHUB_STEP_SUMMARY"
+          fi
+  proof:
+    runs-on: ubuntu-24.04
+    needs: project
+    if: needs.project.outputs.ready == 'true'
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install Lean version manager
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y elan
+          elan toolchain install "$(cat lean-toolchain)"
+          lean --version
+      - name: Build the lower-bound project and challenge
+        run: |
+          lake exe cache get
+          lake --wfail build
+          lake build "$(jq -er .challenge_module comparator.json)"
+  comparator:
+    runs-on: ubuntu-24.04
+    needs: project
+    if: needs.project.outputs.ready == 'true'
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Prepare clean runner
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y elan bubblewrap
+          elan toolchain install "$(cat lean-toolchain)"
+      - name: Enable Bubblewrap user namespaces on this Ubuntu runner
+        run: |
+          if ! bwrap --unshare-user --ro-bind / / -- /bin/true; then
+            # Give only the packaged sandbox launcher the userns permission.
+            sudo apparmor_parser -r <<'PROFILE'
+          abi <abi/4.0>,
+          include <tunables/global>
+          profile bwrap /usr/bin/bwrap flags=(unconfined) {
+            userns,
+          }
+          PROFILE
+            bwrap --unshare-user --ro-bind / / -- /bin/true
+          fi
+      - name: Compare from a clean tree with sandbox enabled
+        run: |
+          test ! -e .lake
+          lake comparator --json > "$RUNNER_TEMP/report.json" || {
+            cat "$RUNNER_TEMP/report.json"
+            exit 1
+          }
+          cat "$RUNNER_TEMP/report.json"
+          jq -e '.sandboxed == true and .judgement == "accepted"' "$RUNNER_TEMP/report.json"
+      - name: Save sandbox report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lower-bound-comparator-report
+          path: ${{ runner.temp }}/report.json
+          if-no-files-found: warn

@@ -1,9 +1,15 @@
-name: Lean verification
+name: Upper-Bound Lean verification
 on:
   push:
+    paths: ['upper-bound/**', '.github/workflows/upper-bound.yml']
+  pull_request:
+    paths: ['upper-bound/**', '.github/workflows/upper-bound.yml']
   workflow_dispatch:
 permissions:
   contents: read
+defaults:
+  run:
+    working-directory: upper-bound
 jobs:
   proof:
     runs-on: ubuntu-24.04
@@ -62,6 +68,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: comparator-report
+          name: upper-bound-comparator-report
           path: ${{ runner.temp }}/report.json
           if-no-files-found: warn
