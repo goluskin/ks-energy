@@ -1,0 +1,784 @@
+\documentclass[11pt]{amsart}
+\usepackage[letterpaper,hmargin=.90in,vmargin=.78in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage{microtype}
+\usepackage{booktabs}
+\definecolor{ink}{HTML}{163C4C}
+\definecolor{sea}{HTML}{175D59}
+\definecolor{clay}{HTML}{97431F}
+\definecolor{tint}{HTML}{EBF2F2}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\av}[1]{\langle #1\rangle}
+\newcommand{\R}{\mathbb R}
+\setcounter{secnumdepth}{3}
+\allowdisplaybreaks[1]
+\raggedbottom
+\emergencystretch=2em
+\title[Time-averaged energy in the Kuramoto--Sivashinsky equation]{Period-independent bounds on time-averaged energy in the Kuramoto--Sivashinsky equation}
+\author{David Darrow}
+\author{David Goluskin}
+\date{December 27, 2026}
+\thanks{Companion manuscript to the Lean formalization, 27 December 2026. This draft was not submitted to Hexagon.}
+\hypersetup{pdfauthor={David Darrow and David Goluskin},pdftitle={Period-independent bounds on time-averaged energy in the Kuramoto--Sivashinsky equation}}
+\begin{document}
+\setlength{\abovedisplayskip}{5pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{5pt plus 2pt minus 2pt}
+\setlength{\belowdisplayshortskip}{5pt plus 2pt minus 2pt}
+\begin{abstract}
+For mean-zero solutions of the one-dimensional Kuramoto--Sivashinsky equation with spatial period $P$, we prove that the mean energy over space and infinite time is bounded above by a constant independent of $P$ and the initial condition. After an initial transient, which is $P$ time units in standard variables where all terms have coefficient one, a constant bound also holds for averages over any timespan of $P$ or longer. The instantaneous spatially averaged energy is no larger than $O(\log P)$ as $P\to\infty$. The proofs use the integrated form of the equation, in which the spatial average of the solution descends at a rate proportional to the spatially averaged energy. We control the descent of this solution by estimating the spatial logarithmic derivative of its gap above a moving parabola. This gives the infinite-time bound directly. A local version of the comparison yields the finite-time bound when applied at spatial minima, and it yields the instantaneous bound when applied at minimizers in the Hopf--Lax formula.
+\end{abstract}
+\maketitle
+\setlength{\abovedisplayskip}{5pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{5pt plus 2pt minus 2pt}
+
+\section{Introduction}
+The Kuramoto--Sivashinsky (KS) equation arose in the study of reaction--diffusion systems~\cite{KT} and flame propagation~\cite{Sivashinsky} and is a standard model of spatiotemporal chaos~\cite{CH}. We consider smooth real solutions of its one-dimensional integrated form
+\begin{equation}
+ h_t+\tfrac12 h_x^2+h_{xx}+h_{xxxx}=0,\qquad h(t,x+P)=h(t,x).
+ \label{primitive}
+\end{equation}
+The slope $u=h_x$ has zero spatial mean and satisfies the usual KS equation
+\begin{equation}\label{KS}
+ u_t+uu_x+u_{xx}+u_{xxxx}=0.
+\end{equation}
+Conversely, a mean-zero solution $u$ of \eqref{KS} has a periodic spatial primitive $h$, unique up to addition of a function of time. By \eqref{KS}, the left-hand side of \eqref{primitive} is independent of space. We can therefore choose the additive function to make the left-hand side vanish. Write
+\[
+ \av f=\frac1P\int_0^P f(x)\,dx,\qquad e(t)=\av{u^2}=\av{h_x^2}.
+\]
+We omit the conventional factor $1/2$ in the energy per unit length. Unspecified spatial integrals are over $\R$. For existence and uniqueness of smooth periodic solutions see~\cite{Tadmor}.
+
+We restrict attention to $P\ge2\pi$ because for $P<2\pi$ the zero solution of \eqref{KS} attracts every mean-zero solution exponentially in $L^2$. Indeed, if $q=2\pi/P>1$, the energy balance and the absence of the zero Fourier mode give $\tfrac12 e'=\av{u_x^2}-\av{u_{xx}^2}\le -(q^4-q^2)e$.
+
+\begin{theorem}[Energy bounds]\label{main}
+Let $u$ be a smooth real mean-zero solution of \eqref{KS} of spatial period $P\ge2\pi$ on $[0,\infty)$. Then
+\begin{align}
+ \limsup_{T\to\infty}\frac1T\int_0^T e(t)\,dt &\le C, \label{goal}\\
+ \frac1P\int_T^{T+P} e(t)\,dt &\le C, \label{window}\\
+ e(T)&\le C(1+\log P). \label{instant}
+\end{align}
+Here $C$ is independent of the solution and of $P$. The last two bounds hold whenever $T\ge P$.
+\end{theorem}
+
+Any interval of duration $\tau\ge P$ starting at $T\ge P$ can be covered by $\lceil\tau/P\rceil$ intervals of duration $P$ within it. Since $e\ge0$, \eqref{window} thus bounds the average over the longer interval by $2C$.
+
+The constants in \eqref{goal}--\eqref{instant} may be taken as $2.4\times10^5$, $2.7\times10^{10}$ and $2.5\times10^{11}$, respectively (Appendix~\ref{app:constants}). Preliminary computer-assisted estimates suggest that $20$ suffices in \eqref{goal} and that, for large $P$ and sufficiently late times, the coefficient of $\log P$ in \eqref{instant} can be reduced to $17$. We do not prove these refinements here. Throughout, $C$ denotes a positive absolute constant that may vary between occurrences.
+
+\subsection{Previous bounds}
+The conjecture that $\limsup_{t\to\infty}e(t)$ is bounded independently of $P$ agrees with numerical evidence~\cite{WH,Wittenberg} and Michelson's uniform bound for mean-zero equilibria~\cite{Mi}. Estimate~\eqref{goal} proves the corresponding assertion for infinite-time averages. Its order is sharp since repeating a nonzero equilibrium on integer multiples of its period leaves $e$ unchanged. Whether the logarithm in \eqref{instant} can be removed remains open.
+
+Table~\ref{tab:bounds} uses $e=P^{-1}\|u\|_{L^2(0,P)}^2$ to convert bounds of order $P^\alpha$ on $\|u\|_2$ to order $P^{2\alpha-1}$ on $e$.
+
+\begin{table}[htbp]
+\centering
+\caption{Upper bounds on energy per unit length as $P\to\infty$. Infinite-time averages are upper limits as in \eqref{goal}. The estimates involving $\epsilon$ hold for every $\epsilon>0$, with implicit constants that may depend on $\epsilon$.}\label{tab:bounds}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+\textbf{Source} & \textbf{Quantity and conditions} & \textbf{Bound} \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Instantaneous energy}}\\
+Nicolaenko, Scheurer and Temam~\cite{NST} & $\limsup_{t\to\infty}e(t)$, odd solutions & $O(P^4)$\\
+Goodman~\cite{Goo} & $\limsup_{t\to\infty}e(t)$, all mean-zero solutions & $O(P^4)$\\
+Collet et al.~\cite{CEES} & $\limsup_{t\to\infty}e(t)$ & $O(P^{11/5})$\\
+Giacomelli and Otto~\cite{GO} & $\limsup_{t\to\infty}e(t)$ & $o(P^2)$\\
+Bronski and Gambill~\cite{BG} & $\limsup_{t\to\infty}e(t)$ & $O(P^2)$\\
+Ingimarson, Kukavica and Xu~\cite{IKX} & $e(T)$, $T\ge P^{2/3}$ & $O(P^{2/3})$\\
+\addlinespace
+\multicolumn{3}{@{}l}{\emph{Time-averaged energy}}\\
+Otto~\cite{O} & Infinite-time average & $O(P^{2/3}(\log P)^{10/3+\epsilon})$\\
+Goldman, Josien and Otto~\cite{GJO} & Infinite-time average & $O(P^{2/3}(\log P)^{1+\epsilon})$\\
+\midrule
+Theorem~\ref{main}, \eqref{goal} & Infinite-time average & $O(1)$\\
+Theorem~\ref{main}, \eqref{window} & Average over $[T,T+P]$, $T\ge P$ & $O(1)$\\
+Theorem~\ref{main}, \eqref{instant} & $e(T)$, $T\ge P$ & $O(\log P)$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Nicolaenko, Scheurer and Temam~\cite{NST} used a background profile for odd solutions. Il'yashenko~\cite{Il} proved dissipativity without symmetry assumptions by a different method. Collet et al.~\cite{CEES} and Goodman~\cite{Goo} independently extended the background-profile method to all mean-zero solutions. Collet et al.\ evolved the translation parameter by an ordinary differential equation and improved the bound to $O(P^{11/5})$. Goodman minimized the $L^2$ distance to translates of the profile. Giacomelli and Otto~\cite{GO} obtained $o(P^2)$ by comparison with inviscid Burgers dynamics. The subsequent $O(P^2)$ bound of Bronski and Gambill~\cite{BG} also applies with a small linear destabilizing term. Wittenberg's numerical and asymptotic results for equilibria~\cite{Wittenberg} suggest that this order is sharp for the modified equation.
+
+The spatial increment estimates of Otto~\cite{O} and Goldman, Josien and Otto~\cite{GJO} imply the time-averaged bounds in Table~\ref{tab:bounds}. Indeed, since $u$ has zero mean,
+\[
+ 2e(t)=\frac1P\int_0^P\av{|u(t,\cdot+s)-u(t,\cdot)|^2}\,ds .
+\]
+For example, in the cubic increment estimate of Goldman, Josien and Otto~\cite[Theorem~1.1, (6)]{GJO}, the supremum over shifts is taken inside the time limsup. At finite $T$, H\"older's inequality bounds the time average of the integrand by $s^{2/3}$ times a factor independent of $s$ whose limsup is at most $C_\epsilon(\log P)^{1+\epsilon}$. Integrating in $s$ before taking the limsup gives the stated bound. Ingimarson, Kukavica and Xu~\cite{IKX} removed the logarithmic loss and obtained an instantaneous estimate. Our bound~\eqref{instant} reduces the growth to a logarithm at the expense of a longer transient.
+
+\begin{samepage}
+For odd solutions, Goluskin and Fantuzzi~\cite[Sections~4--5]{GF} used polynomial auxiliary functionals to bound the infinite-time average. The bounds were sharp to numerical accuracy for the periods tested up to $20\pi$ in converged Galerkin truncations and about $11\pi$ for the full PDE.\par
+\end{samepage}
+
+\begin{samepage}
+Two preprints dated 20 December 2026 use related comparisons in different settings. For KS on $\R$, Li, Ke, Qiu and Zhang~\cite[Theorem~A]{LKQZ} prove $\|u(t)\|_\infty\le C_S(1+\log t)^{13}$ for $t>2$ if $\|u(0)\|_2\le S$. For periodic Burgers with fourth-order dissipation, $u_t+uu_x=-\varepsilon u_{xxxx}$, Feng~\cite[Theorem~1]{Feng} bounds $\|u(t)\|_\infty$ by an absolute multiple of $\|u(0)\|_\infty$, uniformly in time, period and $\varepsilon>0$. Section~\ref{sec:precedents} compares their arguments with ours.\par
+\end{samepage}
+
+\subsection{Outline of the proof}
+Sections~\ref{sec:mean} and~\ref{sec:relative} prove the infinite-time bound~\eqref{goal}. Since the spatial mean of $h$ decreases at rate $e/2$, it suffices to keep $h$ above a line descending at constant speed. Section~\ref{sec:mean} keeps the graph at least a fixed distance above this line by controlling the relative variation of the gap above a parabola with vertex on the line. Section~\ref{sec:relative} proves the required evolution estimate.
+
+Section~\ref{sec:lemma} bounds an earlier local average of $h$ in terms of its value at a later point of contact. Comparing the heights of two parabolas, one rising and one descending, removes the dependence on the initial profile. Section~\ref{sec:finite} applies the resulting local comparison at spatial minima to prove the bound~\eqref{window} on averages over intervals of length $P$. Section~\ref{sec:instant} combines the intermediate half-period estimate~\eqref{windowgap} with the same comparison in moving frames to prove the instantaneous bound~\eqref{instant}. Section~\ref{sec:precedents} relates the argument to earlier work on conservation laws and KS.
+
+\section{The infinite-time average}\label{sec:mean}
+\subsection{A lower bound on the primitive}
+Averaging \eqref{primitive} eliminates both linear terms and gives
+\begin{equation}
+ \frac d{dt}\av h=-\frac12e(t). \label{drift}
+\end{equation}
+Our aim is to keep $h$ at least a fixed distance above the line $m(t)=m_0-\kappa t$. The descent speed $\kappa$ is absolute, whereas $m_0$ may depend on the initial profile. This suffices since $h>m$ implies
+\begin{equation}
+ \int_0^T e(t)\,dt=2\big(\av{h(0)}-\av{h(T)}\big)
+ \le 2\kappa T+2\big(\av{h(0)}-m_0\big). \label{transient}
+\end{equation}
+Dividing by $T$ and taking the upper limit gives \eqref{goal} with $C=2\kappa$.
+
+We will choose $m_0<\min h(0,\cdot)$ and $\kappa>0$ so that on any interval $[0,T]$ where $h>m$, we have $h-m\ge\delta$ for an absolute $\delta>0$. This will keep $h>m$ for all time.
+
+Fix a center $y$ and consider the gap $a$ above the parabola in Figure~\ref{fig:gap}. Set
+\begin{equation}
+ g(t,x)=h(t,y+x),\qquad a(t,x)=g(t,x)+x^2/6-m(t). \label{gap}
+\end{equation}
+On any interval $[0,T]$ where $h>m$, we have
+\begin{equation}
+ a(t,x)\ge x^2/6\qquad (0\le t\le T,\ x\in\R). \label{floor}
+\end{equation}
+Quadratic growth serves two purposes. For $\lambda>0$ it makes $\int_\R(a+\lambda)^{-1}\,dx$ finite with a bound independent of $P$, whereas a flat comparison would give a periodic integrand. The error from squaring the slope of the parabola grows only quadratically, so we can control it using $x^2/a\le6$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.96cm,y=.86cm,font=\small]
+\foreach \shiftx/\shiftm/\offset/\heading in {0/1.78/0.60/Positive separation,7.8/1.14/-1.09/Excluded contact}{
+\begin{scope}[xshift=\shiftx cm]
+\node[anchor=west,text=ink,font=\small\bfseries] at (-3.38,4.28) {\heading};
+\def\profile{(-3.3,2.87) .. controls (-2.78,3.29) and (-2.36,2.45) .. (-1.90,2.71)
+ .. controls (-1.06,3.19) and (-.90,2.23) .. (0,2.23)
+ .. controls (.76,2.23) and (.78,3.37) .. (1.55,3.37)
+ .. controls (2.14,3.37) and (2.61,2.72) .. (3.3,2.96)}
+\def\arc{(3.3,\shiftm-.94) parabola bend (0,\shiftm) (-3.3,\shiftm-.94)}
+\fill[tint] {[shift={(0,\offset)}] \profile} -- \arc -- cycle;
+\draw[ink,very thick,shift={(0,\offset)}] \profile;
+\draw[clay,dashed,line width=.7pt] (-3.3,\shiftm)--(3.3,\shiftm);
+\draw[clay,very thick] \arc;
+\draw[gray,densely dotted] (0,0)--(0,\shiftm);
+\draw[gray,densely dotted] (1.55,0)--(1.55,\shiftm-.207);
+\node[below] at (0,0) {$0$};
+\node[below] at (1.55,0) {$1$};
+\fill[clay] (0,\shiftm) circle (1.7pt);
+\ifdim\offset pt>0pt
+\draw[sea,<->,thick] (0,\shiftm+.06)--(0,2.23+\offset-.03)
+ node[midway,left,inner sep=2pt] {$a(t,0)$};
+\fi
+\node[ink,above] at (-2.85,2.95+\offset) {$g$};
+\node[clay,below] at (-2.95,\shiftm) {$m$};
+\draw[sea,<->,thick] (1.55,\shiftm-.19)--(1.55,3.34+\offset)
+ node[pos=.54,right,inner sep=1.7pt,font=\footnotesize] {$a\ge\tfrac16$};
+\end{scope}}
+\end{tikzpicture}
+\caption{The gap $a$ above $m(t)-x^2/6$ is at least $1/6$ at $x=1$ while $g$ lies above the dashed line. Bounded relative variation then keeps $a(t,0)$ positive.}\label{fig:gap}
+\end{figure}
+
+\subsection{Controlling the relative variation of the gap}\label{sec:frame}
+By \eqref{floor}, $a(t,1)\ge1/6$. To bound $a(t,0)=h(t,y)-m(t)$ from below, it suffices to control the \emph{relative} change in $a$ between $0$ and $1$. If the graph approached contact at the center, $a_x(t,0)$ would tend to zero but $a(t,1)/a(t,0)$ would diverge.
+
+We seek a local measure of relative change that is linear in $a_x$ and invariant under rescaling $a$. For $f(a)a_x$, invariance requires $s f(sa)=f(a)$ for every $s>0$, so $f(a)=f(1)/a$. Taking $f(1)=1$, we set
+\[
+ r=(\log a)_x=\frac{a_x}{a},\qquad R(t)=\int_\R r^2\,dx .
+\]
+We call $R$ the \emph{relative variation} of the gap. Integrating $r$ and applying Cauchy--Schwarz gives
+\begin{equation}
+ \left|\log\frac{a(t,z)}{a(t,x)}\right|\le\sqrt{|z-x|\,R(t)} . \label{ratio}
+\end{equation}
+In particular, $a(t,0)\ge \tfrac16\exp(-\sqrt{R(t)})$. We will make $R(0)$ small by lowering $m_0$, then keep $R$ below a fixed threshold by choosing the descent speed.
+
+Put $m_0=\min h(0,\cdot)-A$ with $A>0$. Rescaling $x=\sqrt A\,z$ gives, uniformly in $y$,
+\[
+ R(0)\le\int_\R\frac{(\|u(0)\|_\infty+|x|/3)^2}{(A+x^2/6)^2}\,dx
+ \le C\big(\|u(0)\|_\infty^2 A^{-3/2}+A^{-1/2}\big)\longrightarrow0\quad(A\to\infty).
+\]
+While $a>0$, $R$ is continuous by Proposition~\ref{prop} below.
+
+\subsection{An evolution inequality}
+For use in Section~\ref{sec:lemma} we allow the vertex to move up or down and the slope $g_x$ to have any mean.
+
+\begin{proposition}[Relative variation]\label{prop}
+Let $g$ be a smooth solution of the PDE in \eqref{primitive} such that $g_x$ has a common spatial period at all times. For $a=g+x^2/6-m(t)$ with $m\in C^1$, $R$ is continuously differentiable while $a>0$. Put
+\[
+ B=\int\frac{r^2}{a},\qquad Q=\int ar^4 .
+\]
+While $a>0$, with no smallness assumption on $R$,
+\begin{equation}
+ \frac12 R'\le-\frac Q6+m'B+\Psi(R)R+\frac1{18}\int\frac{x^2r^2}{a},
+ \qquad \Psi(R)=\frac16+\frac13\left(1+\frac{49}9R^2\right)^2. \label{general}
+\end{equation}
+\end{proposition}
+
+The nonlinear term in the equation supplies $-Q/6$. Indeed, use $r_t=(a_t/a)_x$ to write $\tfrac12 R'=-\int r_x a_t/a$. The term $-a_x^2/2$ in $a_t$ contributes
+\[
+ \tfrac12\int ar^2r_x=-\tfrac16\int a_xr^3=-\tfrac16 Q .
+\]
+The term $m'B$ is also favorable during descent, particularly where $a$ is small. We defer the proof of Proposition~\ref{prop} to Section~\ref{sec:relative}.
+
+\subsection{Preservation of a positive gap}\label{sec:split}
+In both comparison arguments we need \eqref{general} only at a threshold $R=\eta$. To motivate our choice of $\eta$, suppose \eqref{floor} holds. Since $x^2/a\le6$, the geometric terms in \eqref{general}, namely $R/6$ from $\Psi(R)R$ and the last integral with its prefactor, contribute at most $R/6+R/3=R/2$. We choose $\eta=1/5$ so that the combined contribution of the second and fourth derivatives, estimated in Section~\ref{sec:relative}, is also at most $R/2$ at the threshold. Indeed, $(1+49\eta^2/9)^2\le3/2$, so $\Psi(\eta)\le2/3$. Thus at $R=\eta$, even without \eqref{floor},
+\begin{equation}
+ \frac12 R'\le-\frac Q6+m'B+\frac{2\eta}3+\frac1{18}\int\frac{x^2r^2}{a}. \label{growth}
+\end{equation}
+\begin{proof}[Proof of \eqref{goal}]
+Choose $m_0<\min h(0,\cdot)$ so that $R(0)<\eta$ for every center. We determine how large the descent speed $\kappa$ must be to keep $R$ below $\eta$. On any interval $[0,T]$ where $h>m$, fix a center $y$. Since $x^2/a\le6$ by \eqref{floor}, the last two terms in \eqref{growth} sum to at most $2\eta/3+\eta/3=\eta$. Thus at $R=\eta$ with $m'=-\kappa$ we have
+\begin{equation}
+ \tfrac12 R'\le\eta-Q/6-\kappa B. \label{cross}
+\end{equation}
+To show that $R'<0$, we split $R$ so that $Q$ controls the contribution from large gaps and $\kappa B$ controls that from small gaps.
+
+For any splitting scale $\lambda>0$ put $J_\lambda=\int (a+\lambda)^{-1}\,dx$. Applying Cauchy--Schwarz to the first integral below and using $a+\lambda\ge a$ in the second gives
+\begin{equation}\label{split}
+\begin{aligned}
+ \eta&=\int\frac{a}{a+\lambda}r^2+\int\frac{\lambda}{a+\lambda}r^2\\
+ &\le\left(\int ar^4\right)^{1/2}
+       \left(\int\frac{a}{(a+\lambda)^2}\,dx\right)^{1/2}
+       +\lambda\int\frac{r^2}{a}
+ \le\sqrt{QJ_\lambda}+\lambda B .
+\end{aligned}
+\end{equation}
+To outweigh the positive term $\eta$ in \eqref{cross}, we double \eqref{split}. Choosing $\lambda=\kappa/2$ makes $2\lambda B=\kappa B$. Using $2\sqrt{QJ_\lambda}\le Q/6+6J_\lambda$ and \eqref{floor} gives
+\[
+ 2\eta\le Q/6+\kappa B+6J_\lambda,\qquad
+ J_\lambda\le\int_\R\frac{dx}{\lambda+x^2/6}=\pi\sqrt{12/\kappa}.
+\]
+Fix $\kappa$ large enough that $6\pi\sqrt{12/\kappa}<\eta$. Then \eqref{cross} gives
+\[
+ \tfrac12 R'\le-\eta+6J_\lambda<0\qquad\text{whenever }R=\eta .
+\]
+Thus $R<\eta$ on $[0,T]$, since at a first attainment of $\eta$ from below we would have $R'\ge0$. By \eqref{ratio},
+\[
+ h(t,y)-m(t)=a(t,0)\ge a(t,1)e^{-\sqrt\eta}\ge \tfrac16 e^{-\sqrt\eta}=:\delta .
+\]
+By continuity and periodicity of $h$, the minimum gap $\min_x h(t,x)-m(t)$ is continuous in time. It starts positive and, since $y$ was arbitrary, stays at least $\delta$ throughout its initial interval of positivity. This interval therefore extends to all time, proving \eqref{transient} and hence \eqref{goal}. \end{proof}
+
+\section{Evolution of the relative variation}\label{sec:relative}
+\begin{proof}[Proof of Proposition~\ref{prop}]
+Substituting $g(t,x)=a(t,x)-x^2/6+m(t)$ into \eqref{primitive} gives
+\[
+ a_t+m'+\tfrac12(a_x-x/3)^2+a_{xx}-\tfrac13+a_{xxxx}=0 .
+\]
+Expanding the square and solving for $a_t$ yields
+\begin{equation}
+ a_t=-\tfrac12 a_x^2-a_{xx}-a_{xxxx}+\tfrac{x}{3}a_x
+                +\tfrac13-\tfrac{x^2}{18}-m'. \label{pde}
+\end{equation}
+All integrations by parts below are justified by quadratic growth of $a$. Indeed, $g$ is a linear function of $x$ plus a periodic part, and $g_t$ is periodic by the equation. On compact time intervals of positivity, $a$ is bounded away from zero, $a_x=O(1+|x|)$, and $a_t,a_{xt}$ and spatial derivatives of order at least two are bounded. Thus $r=O(|x|^{-1})$ and $r_x,r_{xx},r_t=O(|x|^{-2})$ at infinity, uniformly on such intervals. This also justifies differentiating $R$ under the integral.
+
+Since $r_t=(a_t/a)_x$ and $a_{xx}/a=r_x+r^2$, substitution of \eqref{pde} gives
+\begin{align*}
+ \tfrac12 R'&=\int r r_t=-\int r_x\frac{a_t}a\\
+ &=\tfrac12\int ar^2r_x-\tfrac13\int xrr_x
+   +(m'-\tfrac13)\int\frac{r_x}a+\tfrac1{18}\int\frac{x^2r_x}a\\
+ &\qquad+\int r_x(r_x+r^2)+\int r_x\frac{a_{xxxx}}a .
+\end{align*}
+Integrating by parts and using $a_x=ar$ gives
+\begin{align*}
+ \tfrac12\int ar^2r_x&=-\tfrac16\int a_xr^3=-\tfrac16 Q,
+ &-\tfrac13\int xrr_x&=-\tfrac16\int x(r^2)_x=\tfrac16 R,\\
+ \int\frac{r_x}a&=-\int r(1/a)_x=B,
+ &\int r_x(r_x+r^2)&=\int r_x^2+\tfrac13\int(r^3)_x=F,
+\end{align*}
+where $F=\int r_x^2$. For the remaining quadratic weight we use $r/a=-(1/a)_x$ to obtain
+\[
+ \int\frac{x^2r_x}a
+ =\int\frac{x^2r^2}a-2\int\frac{xr}a
+ =\int\frac{x^2r^2}a+2\int x(1/a)_x
+ =\int\frac{x^2r^2}a-2\int\frac{dx}a .
+\]
+Combining these identities yields
+\begin{equation}\label{motion}
+ \tfrac12 R'=-\tfrac16 Q+(m'-\tfrac13)B+\tfrac16 R
+   +\tfrac1{18}\int\frac{x^2r^2}a-\tfrac19\int\frac{dx}a
+   +F+\int r_x\frac{a_{xxxx}}a .
+\end{equation}
+
+\smallskip\noindent\emph{Estimate of the fourth-order term.}
+To estimate the last two terms of \eqref{motion}, we first write
+\[
+ \left(\frac{r_x}{a}\right)_x=\frac{r_{xx}-rr_x}{a},\qquad
+ \frac{a_{xxx}}a=(r_x+r^2)_x+r(r_x+r^2)=r_{xx}+3rr_x+r^3 .
+\]
+Integrating by parts pairs $r_{xx}-rr_x$ with $r_{xx}+3rr_x+r^3$. The derivative terms in the two factors are symmetric about $Z=r_{xx}+rr_x$. Taking their product as a difference of squares gives
+\begin{align*}
+ \int r_x\frac{a_{xxxx}}a
+ &=-\int (Z-2rr_x)(Z+2rr_x+r^3)\\
+ &=-\int Z^2+4\int r^2r_x^2-\int r^3 Z ,
+\end{align*}
+since $\int r^4r_x=0$. Integration by parts gives
+\[
+ -\int rZ=F,\qquad -\int r^3 Z=3\int r^2r_x^2 ,
+\]
+as the $rr_x$ part of $Z$ integrates to zero in each identity. Hence
+\[
+ \int r_x\frac{a_{xxxx}}a=-\int Z^2+7\int r^2r_x^2 .
+\]
+The two identities show how to use the negative square to control both $F$ and $7\int r^2r_x^2$.
+
+Integrating $(r^2)_x$ from each end of the line and averaging the two bounds gives $\|r\|_\infty^2\le\int|rr_x|\le\sqrt{R F}$ (cf.\ \cite{N}). Thus $\int r^6\le\|r\|_\infty^4 R\le R^2F$. Applying Young's inequality to $-\tfrac73\int r^3Z$ gives
+\[
+ 7\int r^2r_x^2\le\tfrac14\int Z^2+\tfrac{49}9\int r^6
+ \le\tfrac14\int Z^2+\tfrac{49}9R^2 F.
+\]
+Since $F\le\sqrt R\,\|Z\|_2$, a final square completion gives
+\begin{align*}
+ F+\int r_x\frac{a_{xxxx}}a
+ &\le (1+\tfrac{49}9R^2)F-\tfrac34\|Z\|_2^2\\
+ &\le \tfrac13(1+\tfrac{49}9R^2)^2R .
+\end{align*}
+Substitution in \eqref{motion} and omission of the nonpositive terms $-B/3$ and $-\tfrac19\int 1/a$ prove \eqref{general}. \end{proof}
+
+\section{Local comparison at a point of contact}\label{sec:lemma}
+The initial offset in \eqref{transient} precludes a uniform estimate on prescribed time intervals. We next bound the change in height near a point of contact using only the preceding two units of time. Define
+\[
+ \bar f(t,x)=\int_{\R}\phi(y)f(t,x+y)\,dy,
+\]
+where $\phi$ is the probability density proportional to $(1-y^2)_+^6$. It is even and supported on $[-1,1]$.
+
+\begin{lemma}[Local comparison]\label{local}
+Let $g$ solve $g_t+g_x^2/2+g_{xx}+g_{xxxx}=0$ smoothly on $[-2,0]\times\R$. Assume that $g_x$ has a common spatial period throughout the strip. The period and mean slope are arbitrary. Suppose
+\begin{equation}
+ g(0,0)=0,\qquad g(0,x)\ge -x^2/(2d_0)\quad(x\in\R),\qquad d_0=6. \label{contact}
+\end{equation}
+Then $\bar g(-1,0)\le K$ for a constant $K$ depending only on $\phi$.
+\end{lemma}
+
+A spatial minimum suffices in Section~\ref{sec:finite}. The flatter supporting parabola in \eqref{contact} accommodates the moving frames of Section~\ref{sec:instant}.
+
+\subsection{A path estimate for local averages}
+To see why two units of time enter the lemma, first consider a smooth solution of the inviscid equation $g_t+g_x^2/2=0$ satisfying \eqref{contact}. Along a characteristic $z'=g_x(t,z)$ the slope is constant, since $(g_x)_t+g_x(g_x)_x=0$. At contact $g_x(0,0)=0$, so the characteristic arriving there is stationary and $g(-2,0)=g(0,0)=0$.
+
+Along any smooth path, completing the square gives
+\[
+ \frac d{dt}g(t,z(t))=\tfrac12|z'|^2-\tfrac12|g_x-z'|^2\le\tfrac12|z'|^2
+\]
+(see also \cite[Section~3.3]{E}). Traveling at constant speed from $(-2,0)$ to $(-1,x)$ gives $g(-1,x)\le x^2/2$, hence $\bar g(-1,0)\le\tfrac12\int x^2\phi(x)\,dx$.
+
+For KS, a local average satisfies the path inequality up to an additive constant. Indeed, with $u=h_x(t,z(t)+y)$, integration by parts in $y$ gives
+\begin{align*}
+ \frac d{dt}\bar h(t,z(t))
+ &= -\tfrac12\int\phi u^2+\int(\phi'+\phi^{(3)}+z'\phi)u\\
+ &\le \tfrac12\int_{-1}^1\frac{(\phi'+\phi^{(3)}+z'\phi)^2}{\phi}\,dy
+ =\tfrac12|z'|^2+C_\phi,\qquad
+ C_\phi=\tfrac12\int_{-1}^1\frac{(\phi'+\phi^{(3)})^2}{\phi}\,dy .
+\end{align*}
+The cross term vanishes since $\int(\phi'+\phi^{(3)})=0$. The sixth-order zeros of $\phi$ ensure that $(\phi^{(3)})^2/\phi$ is bounded and all boundary terms vanish.
+
+Traveling from $y$ to $x$ at constant speed in time $d>0$ therefore gives
+\begin{equation}
+ \bar h(t+d,x)\le\bar h(t,y)+\frac{(x-y)^2}{2d}+C_\phi d .
+ \label{path}
+\end{equation}
+This also holds for $g$ on its strip.
+
+\subsection{Comparing two vertex heights}\label{sec:heights}
+\begin{proof}[Proof of Lemma~\ref{local}]
+Set $H=\bar g(-1,0)$ and $t_*=-3/2$. At a given time call a vertex height $m$ \emph{admissible} if $a=g+x^2/6-m$ is everywhere positive and $R<\eta$. Lowering an admissible vertex preserves admissibility, since it increases $a$ and leaves $a_x$ unchanged.
+
+We prove two claims with constants independent of $g$.
+\begin{enumerate}
+\item[(i)] A height of the form $\alpha H-C$, with $\alpha>0$, is admissible at $t_*$.
+\item[(ii)] Every admissible height at $t_*$ is bounded above by an absolute constant.
+\end{enumerate}
+Together they bound $H$. For (i) we raise the vertex from arbitrarily far below the graph. For (ii) we choose a descending vertex that reaches the point of contact at time zero. Its starting height at $t_*$ must be inadmissible, since otherwise the gap would stay positive through time zero. We compare the two heights at $t_*$ without joining the trajectories (Figure~\ref{fig:heights}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+ \draw[ink!65,->] (-.18,0)--(11.22,0) node[right,ink] {$t$};
+ \foreach \xx/\ttime in {0/{-2},2.65/{t_*=-3/2},5.3/{-1},10.6/{0}}{
+    \draw[ink!60] (\xx,.07)--(\xx,-.07) node[below,ink] {$\ttime$};
+ }
+ \draw[ink!50,densely dashed] (0,1.18) node[left,ink] {$m=0$} -- (10.6,1.18);
+ \draw[ink!60,densely dashed] (2.65,.10)--(2.65,2.51);
+ \draw[gray,densely dotted] (10.6,.12)--(10.6,1.18);
+ \draw[sea,very thick,<-] (.18,.13) .. controls (.30,.73) and (1.18,.76) .. (2.65,.78);
+ \node[sea,anchor=east] at (.13,.33) {$-\infty$};
+ \fill[sea] (2.65,.78) circle (2.3pt);
+ \node[sea,anchor=west] at (2.81,.72) {Admissible by (i)};
+ \draw[clay,very thick] (2.65,2.51) .. controls (4.39,1.53) and (6.75,1.27) .. (10.6,1.18);
+ \draw[clay,fill=white,line width=1pt] (2.65,2.51) circle (2.4pt);
+ \node[anchor=west,clay] at (2.81,2.59) {Excluded by (ii)};
+ \fill[clay] (10.6,1.18) circle (2.1pt);
+ \node[above left,clay] at (10.75,1.45) {Contact at $m(0)=0$};
+ \node[anchor=west,ink,font=\footnotesize\itshape] at (-.56,2.51) {Vertex height};
+\end{tikzpicture}
+\caption{The two comparisons in Lemma~\ref{local}, shown schematically. The ordering of the heights at $t_*$ is the conclusion of the argument.}\label{fig:heights}
+\end{figure}
+
+Choosing $t_*=-3/2$ gives half a unit of time for the rise and leaves at least half a unit to reach $(-1,0)$ from any $(t,x)$ with $-2<t\le t_*$.
+
+On each trajectory separately we choose the speed so that $R'<0$ whenever $R=\eta$. Starting at an admissible height, this keeps $R<\eta$ while $a>0$. Nor can the gap close. Quadratic growth, uniform on compact time intervals of the trajectory, confines any first zero to a finite point $x$. Choose $z$ where the gap remains positive at that time. By \eqref{ratio}, $a(t,x)\ge a(t,z)\exp(-\sqrt{|x-z|\eta})$ at all preceding times on the trajectory, so the same holds in the limit.
+
+\smallskip\noindent\emph{Lower bounds on the gap.}
+Keep the center fixed at $x$ until time zero. By \eqref{path}, \eqref{contact} and evenness of $\phi$,
+\begin{equation}
+ \bar g(t,x)\ge\bar g(0,x)+C_\phi t
+ \ge -x^2/12-C_1,\qquad -2\le t\le0, \label{wait}
+\end{equation}
+where we can take any $C_1\ge 2C_\phi+1/12$ since $\int y^2\phi(y)\,dy\le1$.
+
+For $t\le-3/2$, travel instead from $x$ to the origin by time $-1$. Since $-1-t\ge1/2$, the cost $x^2/[2(-1-t)]$ in \eqref{path} is at most $x^2$. Thus
+\begin{equation}
+ \bar g(t,x)\ge H-x^2-C_1,\qquad -2\le t\le-3/2. \label{trip}
+\end{equation}
+Fix $\alpha\in(0,1/11)$. Combine \eqref{wait} and \eqref{trip} with weights $1-\alpha$ and $\alpha$, respectively. Adding $x^2/6$ then leaves a positive quadratic coefficient $(1-11\alpha)/12$.
+
+Thus on each interval we have a bound of the form
+\begin{equation}
+ \bar g(t,x)+x^2/6\ge \beta+cx^2,\qquad c>0 . \label{averagefloor}
+\end{equation}
+During the rise we take $\beta=\alpha H-C_1$ and any $0<c\le(1-11\alpha)/12$. Only \eqref{wait} extends to time zero, so during the descent we use $\beta=-C_1$ and $c=1/12$.
+
+To use \eqref{averagefloor} in the evolution estimate, we need a pointwise bound. While $a>0$ and $R\le\eta$, \eqref{ratio} gives $a(t,x+y)\le\rho a(t,x)$ for $|y|\le1$, where $\rho=8/5>\exp(\sqrt\eta)$. Since $\phi$ is even, averaging the quadratic term adds only the nonnegative constant $\int y^2\phi(y)\,dy/6$. Hence
+\begin{equation}
+ \rho a(t,x)\ge\bar a(t,x)\ge \beta-m(t)+cx^2 . \label{localfloor}
+\end{equation}
+
+\smallskip\noindent\emph{Proof of (i). Ascent on $(-2,t_*]$.}
+Put $\beta=\alpha H-C_1$ and keep $\ell=\beta-m$ positive. When $R=\eta$, \eqref{localfloor} gives
+\[
+ B\le\frac{\rho\eta}{\ell},\qquad
+ \int\frac{dx}a\le\frac{\rho\pi}{\sqrt{c\ell}},\qquad
+ Q\ge\frac{\eta^2\sqrt{c\ell}}{\rho\pi}.
+\]
+The last bound follows from $\eta^2=(\int r^2)^2\le Q\int 1/a$. Also $x^2/a\le\rho/c$. In \eqref{growth} the term $-Q/6$ can absorb a small multiple of $\sqrt\ell$. To keep $m'B$ this small, we take $m'=\varepsilon\ell^{3/2}$ with $\varepsilon>0$, so that $m'B\le\rho\eta\varepsilon\sqrt\ell$. Substituting gives
+\[
+ \tfrac12 R'\le
+ \eta\left(\frac23+\frac{\rho}{18c}\right)
+ -\left(\frac{\eta^2\sqrt c}{6\rho\pi}-\rho\eta\varepsilon\right)\sqrt\ell .
+\]
+
+Since $\ell'=-m'$, this choice gives $(\ell^{-1/2})'=\varepsilon/2$. Integrating from $\ell^{-1/2}=0$ at $t=-2$ yields
+\begin{equation}
+ \ell(t)=\left(\frac{2}{\varepsilon(t+2)}\right)^2,\qquad
+ m(t)=\alpha H-C_1-\ell(t),\qquad -2<t\le-3/2 .\label{rise}
+\end{equation}
+As $\varepsilon\downarrow0$, the factor multiplying $-\sqrt\ell$ tends to a positive constant, while the minimum of $\sqrt\ell$ is $\sqrt{\ell(-3/2)}=4/\varepsilon$. Thus we can fix $\varepsilon$ independently of $H$ so that $R'<0$ whenever $R=\eta$ throughout the ascent.
+
+Near $-2$, $g$ is a linear function of $x$ plus a bounded periodic part, so $a\ge|m|+x^2/12-C_g$ and $|a_x|\le C_g(1+|x|)$. For $|m|\ge 2C_g$ this gives $a\ge |m|/2+x^2/12$. Rescaling $x=|m|^{1/2}z$ as in Section~\ref{sec:frame} gives
+\[
+ R\le C\,C_g^2\big(|m|^{-3/2}+|m|^{-1/2}\big)\longrightarrow0
+ \quad\text{as }t\downarrow-2 .
+\]
+Thus $m(t_0)$ is admissible for every $t_0>-2$ sufficiently close to $-2$. Starting the barrier argument at any such $t_0$ and using the left derivative at $t_*$ gives $a>0$ and $R<\eta$ throughout the ascent. By \eqref{rise}, the height $\alpha H-C_1-16/\varepsilon^2$ is therefore admissible at $t_*$.
+
+\smallskip\noindent\emph{Proof of (ii). Descent on $[t_*,0]$.}
+In Section~\ref{sec:split} we chose the splitting scale to suit the descent speed. Here we first choose the scale $\lambda(t)$ to keep $J_\lambda$ small, then find a sufficient descent speed $\kappa(t)=-m'(t)$.
+
+While $a>0$ and $R\le\eta$, \eqref{localfloor} gives $\rho a\ge cx^2-C_1-m$ with $c=1/12$. To cancel $m$ in a lower bound for $a+\lambda$, set $m=\rho\lambda-N-C_1$, with $N>0$ independent of $H$. Then
+\[
+ \rho(a+\lambda)\ge N+cx^2,\qquad
+ J_\lambda\le\frac{\rho\pi}{\sqrt{cN}} .
+\]
+
+At $R=\eta$, the bound $x^2\le\rho(a+\lambda)/c$ gives $\int x^2r^2/a\le(\rho/c)(\eta+\lambda B)$. Substituting in \eqref{growth} yields
+\begin{equation}
+ \tfrac12 R'\le G\eta-Q/6-\left(\kappa-\frac{\rho\lambda}{18c}\right)B,
+ \qquad G=\frac23+\frac{\rho}{18c}. \label{fallestimate}
+\end{equation}
+To absorb $G\eta$ we now multiply \eqref{split} by $2G$. The coefficient of $B$ in \eqref{fallestimate} is at most $-2G\lambda$ provided
+\[
+ \kappa\ge\left(2G+\frac{\rho}{18c}\right)\lambda .
+\]
+Since $\kappa=-\rho\lambda'$, it suffices to let $\lambda$ decay exponentially at a rate $\gamma\ge 2G/\rho+1/(18c)$. We fix its size by requiring that $m(0)=0$. Thus
+\begin{equation}
+ \lambda(t)=\frac{N+C_1}{\rho}e^{-\gamma t},\qquad
+ m(t)=(N+C_1)(e^{-\gamma t}-1). \label{fall}
+\end{equation}
+As $2G\sqrt{QJ_\lambda}\le Q/6+6G^2J_\lambda$, \eqref{split} gives $2G\eta\le Q/6+2G\lambda B+6G^2J_\lambda$. Hence at $R=\eta$,
+\[
+ \tfrac12 R'\le G\eta-Q/6-2G\lambda B
+ \le-G\eta+6G^2J_\lambda<0
+\]
+once we fix $N$ large enough that $6G\rho\pi/\sqrt{cN}<\eta$.
+
+If the starting height $m(t_*)$ in \eqref{fall} were admissible, the barrier argument applied forward from $t_*$ would keep $a>0$ through time zero. This contradicts $a(0,0)=g(0,0)-m(0)=0$. Since lowering preserves admissibility, every admissible height at $t_*$ must lie strictly below this one. This proves (ii).
+
+Comparing the height in (i) with the starting height in \eqref{fall} gives
+\begin{align*}
+ \alpha H-C_1-16/\varepsilon^2 &< (N+C_1)(e^{3\gamma/2}-1),\\
+ \text{hence}\qquad \alpha H &<16/\varepsilon^2-N+(N+C_1)e^{3\gamma/2}.
+\end{align*}
+All constants are independent of $g$, proving Lemma~\ref{local}. \end{proof}
+
+\section{Energy averages on the time scale of the period}\label{sec:finite}
+\begin{proof}[Proof of \eqref{window}]
+Write $b(t)=\min_x h(t,x)$.
+For $t\ge2$ choose $y$ with $h(t,y)=b(t)$. Lemma~\ref{local} applied to $g(\theta,x)=h(t+\theta,y+x)-b(t)$ gives
+\begin{equation}
+ b(t-1)\le \bar h(t-1,y)\le b(t)+K. \label{step}
+\end{equation}
+We first bound the energy on $[T-P/2,T]$ for every $T\ge P$, keeping the endpoint needed in Section~\ref{sec:instant}. We go back almost $P$ units of time from a minimum at $T$ to find one low local average. From there we travel forward to reach every point by $T-P/2$. The time available matters because crossing a distance of order $P$ in time $d$ costs order $P^2/d$ in \eqref{path}.
+
+Set $n=\lfloor P\rfloor-1$. Since $T-n+1\ge2$, we may iterate \eqref{step} backwards $n$ times. At each step we choose a new minimizer. On the last step, with $y$ minimizing $h(T-n+1,\cdot)$, we retain the local average to obtain
+\[
+ \bar h(T-n,y)\le b(T-n+1)+K\le b(T)+nK .
+\]
+In the time $d=n-P/2\ge P/2-2\ge P/6$ we can travel from $y$ to a representative of any $x$ a distance at most $P/2$ away. By \eqref{path},
+\[
+ \bar h(T-P/2,x)\le b(T)+nK+\frac{P^2}{8d}+C_\phi d\le b(T)+CP .
+\]
+By periodicity and $\int\phi=1$, we have $\av{\bar h(t)}=\av{h(t)}$. Using \eqref{drift}, we obtain
+\begin{equation}
+ \tfrac12\int_{T-P/2}^T e(t)\,dt+\big(\av{h(T)}-b(T)\big)
+ =\av{h(T-P/2)}-b(T)\le CP .
+ \label{windowgap}
+\end{equation}
+Drop the nonnegative term in parentheses and add the estimates at $T+P/2$ and $T+P$ to get~\eqref{window}.\end{proof}
+
+\section{Instantaneous energy}\label{sec:instant}
+Fix $T\ge P$. Starting from the bound on the average over $[T-P/2,T]$, we will shorten the interval while keeping $T$ fixed. Each halving will cost at most an additive constant in a suitably normalized average.
+\subsection{Reduction to a unit interval}
+The energy cannot grow arbitrarily fast. The transport term integrates to zero in the energy balance, and completing a square gives
+\[
+ \tfrac12 e'=\av{u_x^2-u_{xx}^2}
+ =\tfrac14e-\av{(u_{xx}+u/2)^2}\le\tfrac14e .
+\]
+Thus $e(T-\sigma)\ge\exp(-\sigma/2)e(T)$ for $0\le\sigma\le1$. Integrating in $\sigma$ gives
+\begin{equation}
+ e(T)\le\frac{1}{2(1-\exp(-1/2))}\int_{T-1}^T e(t)\,dt .
+ \label{endpoint}
+\end{equation}
+It therefore suffices to bound the energy integrated over the last unit of time.
+
+\subsection{Strategy for shortening the interval}\label{sec:strategy}
+For $1\le\tau\le P/2$ put
+\[
+ I(\tau)=\int_{T-\tau}^T e(t)\,dt,\qquad I'(\tau)=e(T-\tau).
+\]
+Our aim is to prove the differential inequality
+\begin{equation}\label{key}
+ I(\tau)\le C\tau+(d_0+\tau)I'(\tau).
+\end{equation}
+The coefficient one on $\tau I'$ is crucial. It lets us combine the two terms involving $I$ and $I'$ into the derivative of $I(\tau)/(d_0+\tau)$. As we will see in Section~\ref{sec:scales}, this quotient can increase by at most $C\log 2$ each time $\tau$ is halved, giving the logarithm in \eqref{instant}.
+
+The difficulty is that \eqref{step} controls the drop in the minimum, while $I(\tau)$ measures twice the drop in the mean. Using the minimum thus leaves an earlier deficit $2(\av{h(T-\tau)}-b(T-\tau))$ to bound. Even when \eqref{windowgap} applies there, it gives only $O(P)$, too large for $\tau\ll P$. Traveling across the period in time $\tau$ would cost order $P^2/\tau$.
+
+We therefore let each point $x$ use a nearby low value by penalizing distance. For $d>0$ and continuous periodic $f$, define
+\[
+ S_df(x)=\min_{y\in\R}\left\{f(y)+\frac{(x-y)^2}{2d}\right\},\qquad
+ V_d[f]=2\av{f-S_df}.
+\]
+The Hopf--Lax operator $S_d$ gives the inviscid Hamilton--Jacobi evolution over time $d$~\cite[Section~3.3]{E}. To compare the profiles at $T-\tau$ and $T$, evolve both to the same time $T+d$. This takes $d+\tau$ units of time for the earlier profile and $d$ for the later one. Writing $V_d(t)=V_d[h(t,\cdot)]$, we obtain from \eqref{drift}
+\[
+ I(\tau)=V_{d+\tau}(T-\tau)-V_d(T)
+       +2\av{S_{d+\tau}h(T-\tau)-S_dh(T)} .
+\]
+Take $d=d_0$. The first term is at most $(d_0+\tau)I'(\tau)$ by Section~\ref{sec:deficit}. The second is nonpositive by testing $y=x$. The last is at most $C\tau$ by Lemma~\ref{local} in moving frames (Section~\ref{sec:hopf}). Together these estimates give \eqref{key}.
+
+As $d\to\infty$ we recover the spatial minimum since $0\le S_df-\min f\le P^2/(8d)$. In this limit, setting $\tau=1$ and using \eqref{step} bounds the last term by $2K$, giving the discrete auxiliary functional inequality~\cite{CGHP,GF} with $V_\infty[f]=2(\av f-\min f)$.
+
+\subsection{Comparison with inviscid evolution}\label{sec:hopf}
+Minimizing the travel bound \eqref{path} over the starting point gives
+\[
+ \bar h(t)\le S_d\bar h(t-d)+C_\phi d,\qquad 0<d\le t.
+\]
+To bound the drop in the mean we need a reverse comparison. For the primitive itself we claim
+\begin{equation}
+ S_{d+\sigma}h(t-\sigma)(x)\le S_dh(t)(x)+C
+ \qquad(t\ge2,\ d\ge d_0,\ 0\le\sigma\le1).
+ \label{hopf}
+\end{equation}
+For the viscosity solution of the inviscid equation, the semigroup property gives equality with $C=0$.
+For KS the important point is that the error in \eqref{hopf} is uniform in both the velocity and $d$.
+
+\begin{proof}[Proof of \eqref{hopf}]
+Choose a minimizer $y$ for $S_dh(t)(x)$ and put $p=(x-y)/d=h_x(t,y)$. In the Galilean frame moving at speed $p$, set
+\[
+ g(\theta,z)=h(t+\theta,y+p\theta+z)-h(t,y)-pz-p^2\theta/2,\qquad -2\le\theta\le0 .
+\]
+Since $g_\theta=h_t+ph_x-p^2/2$ and $g_z=h_x-p$, we have $g_\theta+g_z^2/2=h_t+h_x^2/2$. Thus $g$ satisfies the PDE in \eqref{primitive}, and its slope is periodic with mean $-p$.
+Keep the destination $x$ and arrival time $t+d$ fixed. Extended backwards to time $t-\sigma$, the straight path passes through $y-p\sigma$. Write the earlier starting point as $y-p\sigma+z$. Since $x-y=pd$, the change in travel cost is
+\[
+ \frac{(x-y+p\sigma-z)^2}{2(d+\sigma)}-\frac{(x-y)^2}{2d}
+ =\frac{p^2\sigma}2-pz+\frac{z^2}{2(d+\sigma)} .
+\]
+Thus for $0\le\sigma\le1$ the difference of the two minima is
+\[
+ S_{d+\sigma}h(t-\sigma)(x)-S_dh(t)(x)
+ =\min_{z\in\R}\left\{g(-\sigma,z)+\frac{z^2}{2(d+\sigma)}\right\}.
+\]
+For $\sigma=0$ the minimum is zero, attained at $z=0$. Thus $g(0,0)=0$ and $g(0,z)\ge-z^2/(2d)\ge-z^2/(2d_0)$. This is exactly the contact condition \eqref{contact}.
+
+For $0<\sigma\le1$, bound the same minimum by the average against $\phi$. Lemma~\ref{local} gives $\bar g(-1,0)\le K$. Keeping the center fixed in \eqref{path} from $-1$ to $-\sigma$ if $\sigma<1$, we obtain
+\[
+ S_{d+\sigma}h(t-\sigma)(x)-S_dh(t)(x)
+ \le\bar g(-\sigma,0)+\frac1{2d_0}
+ \le K+C_\phi(1-\sigma)+\frac1{2d_0},
+\]
+which proves \eqref{hopf}.
+\end{proof}
+
+Each step of \eqref{hopf} decreases the time argument and increases the Hopf--Lax parameter by the same amount. Thus the intermediate terms cancel when we sum over $\lceil\tau\rceil$ equal steps of total duration $\tau>0$, giving
+\begin{equation}
+ S_{d+\tau}h(t-\tau)(x)\le S_dh(t)(x)+C(1+\tau)
+ \qquad (d\ge d_0,\ t-\tau\ge2).
+ \label{longhopf}
+\end{equation}
+
+\subsection{Bounding the earlier deficit}\label{sec:deficit}
+For $d>0$ and smooth periodic $f$ we claim
+\begin{equation}
+ 0\le V_d[f]\le d\av{f_x^2}. \label{deficit}
+\end{equation}
+The lower bound follows by testing $y=x$. To obtain the exact coefficient in the upper bound, consider the two directions separately.
+For $y\le x$,
+\[
+ f(x)-f(y)-\frac{(x-y)^2}{2d}=\int_0^{x-y}\big(f_x(x-z)-z/d\big)\,dz.
+\]
+Taking the positive part of the integrand and extending the integral to infinity gives an upper bound independent of $y$. For $y\ge x$ the same argument uses $-f_x(x+z)$ in place of $f_x(x-z)$. Since both bounds are nonnegative, their sum bounds the supremum over all $y$,
+\[
+ f(x)-S_df(x)\le\int_0^\infty\!\left((f_x(x-z)-z/d)_+
+                  +(-f_x(x+z)-z/d)_+\right)dz .
+\]
+Spatial averaging removes both translations. The integral $\int_0^\infty(q-z/d)_+\,dz=d(q_+)^2/2$ is the area of a triangle. The two directions account for opposite signs of the slope, so we count each squared slope just once and obtain
+\[
+ V_d[f]\le d\av{(f_x)_+^2+(-f_x)_+^2}=d\av{f_x^2}.
+\]
+Alternatively, \eqref{deficit} follows from the Hopf--Lax formula and the quadratic entropy inequality for inviscid Burgers, since the mean-square slope cannot increase under inviscid evolution \cite[Sections~3.3 and~11.4.2]{E}.
+
+\subsection{Integration over averaging scales}\label{sec:scales}
+\begin{proof}[Proof of \eqref{instant}]
+Let $1\le\tau\le P/2$. In the identity of Section~\ref{sec:strategy} take $d=d_0$. Since $T-\tau\ge P/2>2$, \eqref{longhopf} bounds the last term by $C\tau$. Dropping $-V_{d_0}(T)\le0$ and applying \eqref{deficit} at the earlier endpoint gives
+\[
+ I(\tau)\le C\tau+V_{d_0+\tau}(T-\tau)\le C\tau+(d_0+\tau)I'(\tau),
+\]
+which proves \eqref{key}. Rearranging and dividing by $(d_0+\tau)^2$ gives
+\[
+ \left(\frac{I(\tau)}{d_0+\tau}\right)'
+ =\frac{(d_0+\tau)I'(\tau)-I(\tau)}{(d_0+\tau)^2}
+ \ge-\frac{C\tau}{(d_0+\tau)^2}\ge-\frac{C}{d_0+\tau}.
+\]
+Integrating over $[\tau/2,\tau]$ for $2\le\tau\le P/2$ gives the claimed bound $C\log 2$ on the increase under halving. Integrating over the full interval $[1,P/2]$ and using \eqref{windowgap} yields
+\[
+ \frac{I(1)}{d_0+1}\le\frac{I(P/2)}{d_0+P/2}+C\log\frac{d_0+P/2}{d_0+1}
+ \le C(1+\log P) .
+\]
+Finally \eqref{endpoint} gives $e(T)\le C I(1)$, proving \eqref{instant}. \end{proof}
+
+\section{Precedents and contributions}\label{sec:precedents}
+\subsection*{The quartic term.}
+The term $-Q/6$ in \eqref{motion} comes from weighting the quadratic entropy. To isolate the cancellation, consider a smooth periodic solution of $h_t+h_x^2/2=0$. Since $u=h_x$ satisfies $(u^2/2)_t+(u^3/3)_x=0$, integration by parts gives
+\[
+ \frac d{dt}\int_0^P w(h)\frac{u^2}{2}\,dx
+ =\int_0^P w'(h)\left(-\frac{u^4}{4}+\frac{u^4}{3}\right)dx
+ =\frac1{12}\int_0^P w'(h)u^4\,dx .
+\]
+A decreasing weight gives a favorable sign. With $w(a)=a^{-2}$, the term $-a_x^2/2$ in \eqref{pde} gives $-Q/6$.
+
+Setting one state to zero in the quartic identity associated with Tartar's compensated compactness method~\cite{Tar,Tar83} gives precisely $u^4/12$. For extensions to convex fluxes see Golse~\cite[Lemma~2.3]{G} and Golse and Perthame~\cite[Lemma~5.2]{GP}. Earlier KS estimates exploit transport through spatial increments~\cite{O,GJO} or a cubic term from a local variance under heat smoothing~\cite[Lemma~4.1 and Remark~4.3]{IKX}.
+
+\subsection*{Comparison near a point of contact.}
+With the inverse-square weight the entropy is $R/2=\tfrac12\int ((\log a)_x)^2$. Thus the same quantity that keeps the graphs separated by \eqref{ratio} controls the fourth-order error at $R=\eta$. This is the logarithmic member ($m=1$, $\alpha=0$) of the family of functionals considered by J\"ungel and Matthes~\cite[Section~5.1]{JM}. Here we apply it to a moving gap and require a sign for its derivative only at one threshold.
+
+The Hopf--Lax formula supplies a supporting parabola at each minimizer. Lemma~\ref{local} then gives \eqref{hopf} with an error uniform in the frame speed and $d$. For Burgers' equation, De Lellis, Otto and Westdickenberg~\cite[Sections~4.2 and~5.3]{DLOW} and Lamy and Otto~\cite[Lemma~8, Steps~2--4 of the arXiv version]{LO} localize entropy estimates to space--time regions where the gap is small, under assumptions on positive entropy production. Here we follow a weighted spatial integral in time. The fourth derivative has no prescribed sign at contact, and integration by parts in Section~\ref{sec:relative} supplies the negative square needed to control its contribution.
+
+In contemporaneous work, Feng~\cite[Section~2.2]{Feng} and Li et al.~\cite[Sections~A.4--A.6]{LKQZ} also obtain a favorable quartic term. They weight the squared relative velocity by a decreasing function of the difference between a spatial primitive and a quadratic profile. Like us, Feng uses an affine reference velocity. Li et al.\ use the constant slope at contact. Both comparisons use exponential weights, as did the first two versions of this paper. Feng's lower comparison~\cite[Lemma~3.1]{Feng} has at most logarithmic error in time for $|u|\le1$. The two-sided comparison of Li et al.~\cite[Proposition~5.2]{LKQZ} depends on a velocity bound.
+
+\subsection*{Comparison across scales.}
+The logarithm in \eqref{instant} arises because halving the interval increases $I(\tau)/(d_0+\tau)$ by at most a constant. Khanin, Khmelev and Sobolevskii~\cite[(2.1)]{KKS} obtain an analogous bound in the quadratic case. They control the increase in the magnitude of a minimizing path's average velocity in terms of the ratio of interval lengths. Here we control the normalized energy integral of the whole solution.
+
+\section*{Use of artificial intelligence and Lean}
+The mathematical results presented here were obtained by an extensively AI-assisted research process, using ChatGPT Astra 6.3 and Claude Opus 5.6 with numerous prompts. This text was drafted by Astra 6.3 and edited by the human authors. Relative to previous versions, the proofs have been simplified and the authors have substantially revised the structure and exposition. The authors have verified all details of the infinite-time proof, and verification of the rest is ongoing. A manuscript written by the authors is in preparation.
+
+The theorem \texttt{KS.theorem\_one} in Lean~4.37.1 establishes all three bounds in Theorem~\ref{main} with the explicit constants of Appendix~\ref{app:constants}. The formal proof follows the arguments given here with some differences in the intermediate estimates. For instance, it joins the two vertex trajectories of Section~\ref{sec:heights} at a common height. The Lean code is available at \url{https://github.com/goluskin/ks-energy}.
+
+\appendix
+\section{Explicit constants in the energy estimates}\label{app:constants}
+We use the same threshold $\eta=1/5$ and factor $\rho=8/5$ as in the main proof.
+
+\subsection*{Infinite time.}
+Choose the descent speed $\kappa=120000$ and splitting scale $\lambda=\kappa/2=60000$ in Section~\ref{sec:split}. Then $6\pi\sqrt{12/\kappa}<1/5$, so \eqref{transient} gives \eqref{goal} with $2\kappa=2.4\times10^5$.
+
+\subsection*{The two local averages.}
+The normalized kernel is $\phi(z)=\tfrac{3003}{2048}(1-z^2)_+^6$. For $|z|<1$ set $q=1-z^2$. Then
+\[
+ \phi'+\phi^{(3)}=\frac{3003}{2048} q^3(-12zq^2+360zq-960z^3).
+\]
+Integrating the polynomial gives
+\[
+ C_\phi=\frac{3003}{4096}\int_{-1}^1(-12zq^2+360zq-960z^3)^2\,dz
+ =\frac{2996721}{20}.
+\]
+Thus $2C_\phi+1/12<300000$, so take $C_1=300000$ in \eqref{wait} and \eqref{trip}. With weight $\alpha=1/20$ on \eqref{trip}, the coefficient left after adding $x^2/6$ is $1/6-19/240-1/20=3/80\ge1/32$. We can use $c=1/32$ during the rise.
+
+\subsection*{Raising the vertex.}
+Take $\varepsilon=1/3000$ in \eqref{rise}, so $\sqrt\ell\ge 12000$. Since $2/3+\rho/(18c)<4$, $\eta^2\sqrt c/(6\rho\pi)\ge1/4300$ and $\rho\eta=0.32$, the ascent estimate at $R=\eta$ gives
+\[
+ \tfrac12 R'\le4\eta-\left(\frac1{4300}-\frac{0.32}{3000}\right)\sqrt\ell<0.
+\]
+
+\subsection*{Lowering the vertex.}
+With $c=1/12$ we have $G=26/15\le7/4$ in \eqref{fallestimate}. Choose $N=10^6$ and $\gamma=3$. Indeed,
+\[
+ 6GJ_\lambda\le 6\cdot\tfrac74\,\rho\pi\sqrt{12}/1000<\eta,\qquad
+ 2G/\rho+1/(18c)<3 .
+\]
+Comparing the two heights as in Section~\ref{sec:heights} gives
+\[
+ H<20\left(143\times10^6+1.3\times10^6\exp(9/2)\right)<5.21\times10^9.
+\]
+We may therefore take $K=6\times10^9$.
+
+\subsection*{Averages over a period.}
+With $n=\lfloor P\rfloor-1$ and $d=n-P/2$ as in Section~\ref{sec:finite}, we have $n\le P$ and $P/6\le d\le P/2$. Thus
+\[
+ \frac2P\int_{T-P/2}^T e(t)\,dt\le
+ \frac4P\left(nK+\frac{P^2}{8d}+C_\phi d\right)
+ \le4\left(K+\tfrac34+\tfrac12 C_\phi\right)<2.7\times10^{10}.
+\]
+The same bound holds for the average over $[T,T+P]$ by splitting it in half.
+
+\subsection*{Instantaneous energy.}
+One step of \eqref{hopf} costs at most $K+C_\phi+1/(2d_0)\le K_*=6.001\times10^9$. The last two terms account for the stationary path and the averaged quadratic cost. Keeping $\lceil\tau\rceil\le\tau+1$ in Section~\ref{sec:instant} gives
+\[
+ I(\tau)\le 2K_*(\tau+1)+(6+\tau)I'(\tau),\qquad
+ \left(\frac{I(\tau)}{6+\tau}\right)'\ge-\frac{2K_*}{6+\tau}.
+\]
+Integrating up to $P/2$ and using the half-period bound above, $\log((6+P/2)/7)\le\log P$ and \eqref{endpoint} gives
+\[
+ e(T)\le\frac{7}{2(1-\exp(-1/2))}\big(2.7\times10^{10}+2K_*\log P\big)
+ \le2.5\times10^{11}+1.1\times10^{11}\log P .
+\]
+Thus $C=2.5\times10^{11}$ suffices in \eqref{instant}.
+
+\begin{thebibliography}{DLOW}
+\bibitem[BG]{BG} J. C. Bronski and T. N. Gambill, Uncertainty estimates and $L^2$ bounds for the Kuramoto--Sivashinsky equation, \emph{Nonlinearity} 19 (2006), 2023--2039.
+\bibitem[CEES]{CEES} P. Collet, J.-P. Eckmann, H. Epstein and J. Stubbe, A global attracting set for the Kuramoto--Sivashinsky equation, \emph{Comm. Math. Phys.} 152 (1993), 203--214.
+\bibitem[CGHP]{CGHP} S. I. Chernyshenko, P. Goulart, D. Huang and A. Papachristodoulou, \href{https://doi.org/10.1098/rsta.2013.0350}{Polynomial sum of squares in fluid dynamics: a review with a look ahead}, \emph{Phil. Trans. R. Soc. A} 372 (2014), 20130350.
+\bibitem[CH]{CH} M. C. Cross and P. C. Hohenberg, Pattern formation outside of equilibrium, \emph{Rev. Mod. Phys.} 65 (1993), 851--1112.
+\bibitem[DLOW]{DLOW} C. De Lellis, F. Otto and M. Westdickenberg, \href{https://www.math.ias.edu/delellis/sites/math.ias.edu.delellis/files/Min_Ent.pdf}{Minimal entropy conditions for Burgers equation}, \emph{Quart. Appl. Math.} 62 (2004), 687--700.
+\bibitem[E]{E} L. C. Evans, \emph{Partial Differential Equations}, 2nd ed., Graduate Studies in Mathematics 19, American Mathematical Society (2010).
+\bibitem[F]{Feng} R. Feng, \href{https://zenodo.org/records/25445242}{Uniform amplitude bounds for the periodic Burgers equation with fourth-order dissipation}, Zenodo, version~1 (20 December 2026).
+\bibitem[G]{G} F. Golse, \href{https://www.cmls.polytechnique.fr/perso/golse/Surveys/GolseProcHyp08.pdf}{Nonlinear regularizing effect for conservation laws}, \emph{Proc. Sympos. Appl. Math.} 67, Part 1 (2009), 73--92.
+\bibitem[GF]{GF} D. Goluskin and G. Fantuzzi, \href{https://doi.org/10.1088/1361-6544/ab018b}{Bounds on mean energy in the Kuramoto--Sivashinsky equation computed using semidefinite programming}, \emph{Nonlinearity} 32 (2019), 1705--1730.
+\bibitem[GJO]{GJO} M. Goldman, M. Josien and F. Otto, \href{https://arxiv.org/abs/1503.06059}{New bounds for the inhomogenous Burgers and the Kuramoto--Sivashinsky equations}, \emph{Comm. Partial Differential Equations} 40 (2015), 2237--2265.
+\bibitem[GO]{GO} L. Giacomelli and F. Otto, \href{https://doi.org/10.1002/cpa.20031}{New bounds for the Kuramoto--Sivashinsky equation}, \emph{Comm. Pure Appl. Math.} 58 (2005), 297--318.
+\bibitem[Goo]{Goo} J. Goodman, Stability of the Kuramoto--Sivashinsky and related systems, \emph{Comm. Pure Appl. Math.} 47 (1994), 293--306.
+\bibitem[GP]{GP} F. Golse and B. Perthame, \href{https://doi.org/10.4171/RMI/765}{Optimal regularizing effect for scalar conservation laws}, \emph{Rev. Mat. Iberoam.} 29 (2013), 1477--1504.
+\bibitem[IKX]{IKX} B. Ingimarson, I. Kukavica and Q. Xu, \href{https://arxiv.org/abs/2611.04134}{An $L^{5/6}$ bound for the periodic Kuramoto--Sivashinsky equation}, arXiv:2611.04134 (2026).
+\bibitem[Il]{Il} Ju. S. Il'yashenko, Global analysis of the phase portrait for the Kuramoto--Sivashinsky equation, \emph{J. Dynam. Differential Equations} 4 (1992), 585--615.
+\bibitem[JM]{JM} A. J\"ungel and D. Matthes, \href{https://doi.org/10.1088/0951-7715/19/3/006}{An algorithmic construction of entropies in higher-order nonlinear PDEs}, \emph{Nonlinearity} 19 (2006), 633--659.
+\bibitem[KKS]{KKS} K. M. Khanin, D. V. Khmelev and A. N. Sobolevskii, \href{https://arxiv.org/abs/math/0312395}{A blow-up phenomenon in the Hamilton--Jacobi equation in an unbounded domain}, \emph{Contemp. Math.} 377 (2005), 161--179.
+\bibitem[KT]{KT} Y. Kuramoto and T. Tsuzuki, Persistent propagation of concentration waves in dissipative media far from thermal equilibrium, \emph{Prog. Theor. Phys.} 55 (1976), 356--369.
+\bibitem[LKQZ]{LKQZ} Z. Li, Q. Ke, Z. Qiu and X.-Y. Zhang, \href{https://arxiv.org/abs/2612.32945v1}{Polylogarithmic velocity bounds and multiscale stability estimates for the Kuramoto--Sivashinsky equation on the real line}, arXiv:2612.32945v1 (20 December 2026).
+\bibitem[LO]{LO} X. Lamy and F. Otto, \href{https://doi.org/10.1007/s00526-018-1380-4}{On the regularity of weak solutions to Burgers' equation with finite entropy production}, \emph{Calc. Var. Partial Differential Equations} 57 (2018), Art.~94. Preprint \href{https://arxiv.org/abs/1704.07633v1}{arXiv:1704.07633v1}.
+\bibitem[Mi]{Mi} D. Michelson, Steady solutions of the Kuramoto--Sivashinsky equation, \emph{Physica D} 19 (1986), 89--111.
+\bibitem[N]{N} L. Nirenberg, \href{https://www.numdam.org/item/ASNSP_1959_3_13_2_115_0/}{On elliptic partial differential equations}, \emph{Ann. Scuola Norm. Sup. Pisa} (3) 13 (1959), 115--162.
+\bibitem[NST]{NST} B. Nicolaenko, B. Scheurer and R. Temam, Some global dynamical properties of the Kuramoto--Sivashinsky equations: nonlinear stability and attractors, \emph{Physica D} 16 (1985), 155--183.
+\bibitem[O]{O} F. Otto, \href{https://www.sciencedirect.com/science/article/pii/S0022123609000548}{Optimal bounds on the Kuramoto--Sivashinsky equation}, \emph{J. Funct. Anal.} 257 (2009), 2188--2245.
+\bibitem[S]{Sivashinsky} G. I. Sivashinsky, Nonlinear analysis of hydrodynamic instability in laminar flames---I. Derivation of basic equations, \emph{Acta Astronaut.} 4 (1977), 1177--1206.
+\bibitem[T]{Tadmor} E. Tadmor, The well-posedness of the Kuramoto--Sivashinsky equation, \emph{SIAM J. Math. Anal.} 17 (1986), 884--893.
+\bibitem[Tar]{Tar} L. Tartar, Compensated compactness and applications to partial differential equations, \emph{Nonlinear Analysis and Mechanics: Heriot--Watt Symposium}, vol.~IV, Res. Notes Math. 39 (1979), 136--212.
+\bibitem[Tar83]{Tar83} L. Tartar, The compensated compactness method applied to systems of conservation laws, \emph{Systems of Nonlinear Partial Differential Equations}, NATO ASI Ser. C 111 (1983), 263--285.
+\bibitem[W]{Wittenberg} R. W. Wittenberg, Dissipativity, analyticity and viscous shocks in the (de)stabilized Kuramoto--Sivashinsky equation, \emph{Phys. Lett. A} 300 (2002), 407--416.
+\bibitem[WH]{WH} R. W. Wittenberg and P. Holmes, Scale and space localization in the Kuramoto--Sivashinsky equation, \emph{Chaos} 9 (1999), 452--465.
+\end{thebibliography}
+\end{document}

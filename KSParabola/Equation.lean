@@ -19,7 +19,7 @@ public import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # The slope equation and its normalized primitive
 
-The input to Theorem 1 of the Hexagon v3 draft is a mean-zero solution u.
+The input to Theorem 1 of the companion manuscript is a mean-zero solution u.
 We integrate u in space and fix the time-dependent constant so that the
 primitive solves the integrated equation (1). This gives the drift identity.
 -/
@@ -73,7 +73,7 @@ lemma param {F G : ℝ → ℝ → ℝ} (cf : Continuous (Function.uncurry F))
   exact paramBox a b cf cg (hd.mono fun _ h x _ => h x)
 
 abbrev Field := ℝ × ℝ → ℝ
-/-- A classical solution of (2) in the Hexagon v3 draft.
+/-- A classical solution of (2) in the companion manuscript.
 The fields b, c, d, e are the first four spatial derivatives of u. In
 particular e here is the fourth derivative. The paper's e(t) is energy.
 The fields are continuous on the plane for convenience. They can be

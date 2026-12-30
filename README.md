@@ -1,8 +1,12 @@
 # Period-independent bounds on time-averaged energy in the Kuramoto–Sivashinsky equation
 
-This project formalizes all three estimates in Theorem 1 of David Darrow and David Goluskin's [Hexagon 2612.06782](https://hexagonmath.org/2612.06782). The proof map and equation numbers refer to the author-edited v3 draft dated 27 December 2026. The link identifies the preprint series and may display a different revision.
+This project formalizes the three energy bounds in Theorem 1 of the [companion manuscript](manuscript/KS-Lean-companion.pdf) by David Darrow and David Goluskin, dated 27 December 2026. All section and equation references in the proof map and Lean files refer to this manuscript.
 
-The reference file is `KS-Hexagon-v3(1).tex`, SHA-256 `cad1d259a0fcd5569f24c64bbc0eb79f657ed55e58b349bce3797ea47eee777e`.
+The companion is an intermediate draft of [Hexagon 2612.06782](https://hexagonmath.org/2612.06782). It was never submitted as a separate Hexagon revision. Later drafts use a different proof. This copy preserves the mathematics and numbering of the draft used for the formalization, with an updated title-page note and a link to the Lean code.
+
+[PDF](manuscript/KS-Lean-companion.pdf) · [TeX source](manuscript/KS-Lean-companion.tex)
+
+The SHA-256 digest of the linked TeX source is `7ff659a6ecdf66c077eefa72d9cc10832ab525e4272a141898a8649e1512c92c`.
 
 ## Reading the statement
 
@@ -45,7 +49,7 @@ lake env lean -DwarningAsError=true Check.lean
 
 The archived build log is from a clean project build using local copies of the pinned dependencies via Lake package overrides. No proof module requires increased heartbeat limits. The proof and import test report only `propext`, `Classical.choice` and `Quot.sound`. The separate Challenge is excluded from the default build.
 
-## Proof map for the v3 draft
+## Proof map for the companion manuscript
 
 Sections 2 and 3 suffice for (3). Sections 4 and 5 give a local comparison and a half-period energy bound. Adding two such bounds proves (4). Section 6 uses the half-period estimate and local comparison to prove (5). The import chain for `InfiniteTime` is independent of `LocalComparison`, `Window` and `Instantaneous`.
 
@@ -117,11 +121,11 @@ To reproduce the direct checks after the ordinary project build, use Bash in the
 ```bash
 lake build Challenge
 targets=(Quot Quot.mk Quot.lift Quot.ind KS.theorem_one propext Classical.choice Quot.sound Nat.zero Nat.succ Nat.add Nat.sub Nat.mul Nat.pow Nat.gcd Nat.div Nat.mod Nat.beq Nat.ble Nat.land Nat.lor Nat.xor Nat.shiftLeft Nat.shiftRight String.ofList Char.ofNat List eagerReduce Nat String String.mk Char optParam autoParam semiOutParam outParam)
-lake env leanexport Challenge -- "${targets[@]}" > v3cha.ndjson
-lake env leanexport KSParabola -- "${targets[@]}" > v3sol.ndjson
-lake env leanchecker --silent --from-export v3sol.ndjson
-lake env con-ron --verified --compare v3cha.ndjson v3sol.ndjson
-lake comparator --challenge-from-export="$PWD/v3cha.ndjson" --solution-from-export="$PWD/v3sol.ndjson" --json
+lake env leanexport Challenge -- "${targets[@]}" > challenge.ndjson
+lake env leanexport KSParabola -- "${targets[@]}" > solution.ndjson
+lake env leanchecker --silent --from-export solution.ndjson
+lake env con-ron --verified --compare challenge.ndjson solution.ndjson
+lake comparator --challenge-from-export="$PWD/challenge.ndjson" --solution-from-export="$PWD/solution.ndjson" --json
 ```
 
 ## Attribution and scope of review

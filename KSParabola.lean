@@ -8,8 +8,8 @@ public import KSParabola.Instantaneous
 /-!
 # Period-independent bounds on time-averaged energy in the Kuramoto–Sivashinsky equation
 
-David Darrow and David Goluskin, Hexagon 2612.06782, version 3 draft
-of 27 December 2026. Theorem 1 concerns the mean-zero slope u solving
+David Darrow and David Goluskin, companion manuscript of 27 December 2026
+(manuscript/KS-Lean-companion.pdf). Theorem 1 concerns the mean-zero slope u solving
 u_t + u u_x + u_xx + u_xxxx = 0 with spatial period P ≥ 2π.
 
 KS.theorem_one combines the three estimates directly for KS.Solution.
@@ -20,7 +20,7 @@ open Set MeasureTheory intervalIntegral Filter Topology
 namespace KS
 noncomputable section
 
--- Reading guide to the compact Hexagon v3 draft. Start with Equation for
+-- Reading guide to the companion manuscript. Start with Equation for
 -- the drift identity (6). For (3), read records in InfiniteTime
 -- and then Barrier for the estimate it uses. For (4) and (5), follow
 -- contact in LocalComparison, then halfWindow in Window and shortWindow
@@ -28,7 +28,7 @@ noncomputable section
 -- Frame supplies the changes of coordinates common to these arguments.
 -- The conjunction below follows the order of Theorem 1. The last two
 -- proofs use only 6 ≤ P, which follows from the stated period restriction.
-/-- Theorem 1 of Darrow and Goluskin, Hexagon 2612.06782, v3 draft
+/-- Theorem 1 of Darrow and Goluskin's companion manuscript
 (27 December 2026). The three bounds (3)–(5) use the explicit constants
 from Appendix A. Only the last two require T ≥ P. -/
 theorem theorem_one {P : ℝ} (s : Solution P) (hp : 2 * Real.pi ≤ P) :

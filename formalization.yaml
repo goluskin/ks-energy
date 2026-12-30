@@ -23,9 +23,10 @@ sources:
     relationship: formalizes
     note: >-
       Theorem 1, estimates (3)–(5), with the proved constants of Appendix A
-      in the author-edited v3 draft dated 27 December 2026. The README identifies
-      the exact TeX file by its SHA-256 digest. The series link may show
-      another revision. This project makes no independent priority claim.
+      in manuscript/KS-Lean-companion.pdf (27 December 2026). This intermediate
+      draft was never submitted as a separate Hexagon revision. The README
+      identifies the companion TeX source by its SHA-256 digest.
+      This project makes no independent priority claim.
 related_formalizations:
   - id: KS-Lean-reviewed-4.37.1.zip
     relationship: supersedes
@@ -48,7 +49,7 @@ automation:
       tool_setup: >-
         Agents wrote and revised the Lean proofs, checking them with Lean
         and Mathlib. David Goluskin directed the mathematical scope and
-        requested the revisions and alignment with the v3 draft.
+        requested the revisions and alignment with the companion manuscript.
     - method: agent
       framework: OpenAI ChatGPT and Codex
       tool_setup: >-
@@ -72,12 +73,12 @@ fidelity:
     The local comparison covers the frames used in the proof. Section 5
     uses a looser travel speed bound. Section 6 works with individual
     competitors before minimizing. All three conclusions and constants
-    agree with the v3 statement. See the README.
+    agree with the companion manuscript. See the README.
 review:
   status: agent-reviewed
   reviewers: [OpenAI ChatGPT agents]
   notes: >-
-    Agents compared the statement and proof with the author-edited v3 draft.
+    Agents compared the statement and proof with the author-edited draft of 27 December 2026.
     The proof and import test passed with warnings treated as errors.
     The clean rebuild reproduced both exports from the direct Lean and
     con-ron checks byte for byte.
